@@ -1,0 +1,65 @@
+services:
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: promtech-shift-assistant:local
+    command: ["python", "-m", "app.mcp_server"]
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8765"
+      DATA_DIR: "/app/data"
+      OUTBOX_DIR: "/app/outbox"
+      MCP_APPROVAL_SECRET: "${MCP_APPROVAL_SECRET:?Run bash scripts/prepare_env.sh first}"
+    volumes:
+      - ./data:/app/data
+    expose:
+      - "8765"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8765),2); s.close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: promtech-shift-assistant:local
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      GIGACHAT_CREDENTIALS: "${GIGACHAT_CREDENTIALS:-}"
+      GIGACHAT_SCOPE: "${GIGACHAT_SCOPE:-GIGACHAT_API_PERS}"
+      GIGACHAT_MODEL: "${GIGACHAT_MODEL:-GigaChat-3-Ultra}"
+      GIGACHAT_BASE_URL: "${GIGACHAT_BASE_URL:-https://api.giga.chat/v1}"
+      GIGACHAT_AUTH_URL: "${GIGACHAT_AUTH_URL:-https://ngw.devices.sberbank.ru:9443/api/v2/oauth}"
+      GIGACHAT_TEMPERATURE: "${GIGACHAT_TEMPERATURE:-0.2}"
+      GIGACHAT_TIMEOUT: "${GIGACHAT_TIMEOUT:-90}"
+      GIGACHAT_VERIFY_SSL_CERTS: "${GIGACHAT_VERIFY_SSL_CERTS:-true}"
+      GIGACHAT_CA_BUNDLE: "/app/certs/russian_trusted_root_ca_pem.crt"
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "8000"
+      MCP_URL: "http://mcp:8765/mcp"
+      MCP_APPROVAL_SECRET: "${MCP_APPROVAL_SECRET:?Run bash scripts/prepare_env.sh first}"
+      DATA_DIR: "/app/data"
+      OUTBOX_DIR: "/app/outbox"
+      MAX_AGENT_STEPS: "${MAX_AGENT_STEPS:-10}"
+      DEMO_MODE: "${DEMO_MODE:-0}"
+    depends_on:
+      mcp:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./outbox:/app/outbox
+      - ./certs:/app/certs:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=5)); raise SystemExit(0 if d.get('mcp_ok') else 1)"]
+      interval: 15s
+      timeout: 7s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped

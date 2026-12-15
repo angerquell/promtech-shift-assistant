@@ -1,0 +1,103 @@
+{
+  "session_id": "demo-nm205-final-001",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "steps": [
+    {
+      "step": 1,
+      "kind": "MCP",
+      "tool": "get_equipment_status",
+      "arguments": {
+        "equipment_id": "НМ-205"
+      },
+      "result": {
+        "ok": true,
+        "equipment": {
+          "id": "НМ-205",
+          "status": "в работе",
+          "location": "участок водоподготовки",
+          "last_service": "2023-03-15",
+          "note": "После замены платы реле возвращён в работу. Жалобы смены на шум возможны."
+        },
+        "source": "data/equipment_status.json",
+        "updated_at": "2026-09-15"
+      }
+    },
+    {
+      "step": 2,
+      "kind": "RAG",
+      "tool": "search_corpus",
+      "arguments": {
+        "query": "НМ-205 история инцидента реле давления обслуживание",
+        "equipment_id": "НМ-205"
+      },
+      "result": {
+        "ok": true,
+        "retrieval": "BM25 local index",
+        "sources": [
+          "INC-2026-001",
+          "CARD-НМ-205"
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "kind": "RAG",
+      "tool": "search_corpus",
+      "arguments": {
+        "query": "срок устранения критичных неисправностей насосов",
+        "equipment_id": null
+      },
+      "result": {
+        "ok": true,
+        "retrieval": "BM25 local index",
+        "sources": [
+          "REGL-GEN-01"
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "kind": "HUMAN_APPROVAL_GATE",
+      "tool": "prepare_ticket",
+      "arguments": {
+        "equipment_id": "НМ-205",
+        "issue_summary": "Проверить жалобу на шум и диагностировать насос НМ-205 с учётом расхождения данных карточки и оперативного учёта.",
+        "priority": "обычный",
+        "justification": "В журнале есть инцидент INC-2026-001 по реле давления; карточка указывает «на ТО», а оперативный статус — «в работе»."
+      },
+      "result": {
+        "ok": true,
+        "approval_required": true,
+        "message": "Черновик подготовлен; запись ещё не выполнялась."
+      }
+    },
+    {
+      "step": 5,
+      "kind": "HUMAN_DECISION",
+      "tool": "ticket_approval",
+      "arguments": {
+        "approve": true
+      },
+      "result": {
+        "confirmed_by": "пользователь в демонстрационном сценарии"
+      }
+    },
+    {
+      "step": 6,
+      "kind": "MCP_AFTER_HUMAN_APPROVAL",
+      "tool": "create_ticket",
+      "arguments": {
+        "equipment_id": "НМ-205",
+        "confirmation_id": "demo-confirmation"
+      },
+      "result": {
+        "ok": true,
+        "ticket_id": "PT-DEMO-0001",
+        "status": "учебный пример"
+      }
+    }
+  ]
+}

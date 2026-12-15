@@ -1,0 +1,1 @@
+"""PromTech shift assistant application."""

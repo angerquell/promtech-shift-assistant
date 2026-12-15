@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <title>ПромТех — помощник смены</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span>П</span></div>
+        <div>
+          <div class="brand-name">ПРОМТЕХ</div>
+          <div class="brand-subtitle">ЦИФРОВОЙ ПОМОЩНИК СМЕНЫ</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">РАБОЧЕЕ МЕСТО</div>
+      <button class="nav-item active" type="button">
+        <span class="nav-icon">◈</span><span>Обращение мастера</span>
+      </button>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-label">КОНТУР СИСТЕМЫ</div>
+      <div class="system-row"><span class="system-dot" id="dot-api"></span><span>ИИ-модель</span><span class="system-value" id="status-api">проверка</span></div>
+      <div class="system-row"><span class="system-dot" id="dot-mcp"></span><span>MCP / учёт</span><span class="system-value" id="status-mcp">проверка</span></div>
+      <div class="system-row"><span class="system-dot" id="dot-rag"></span><span>RAG / корпус</span><span class="system-value" id="status-rag">проверка</span></div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note-title">ОБЛАСТЬ ПРИМЕНЕНИЯ</div>
+        <p>Проверка сведений, поиск по регламентам и подготовка заявок на техническое обслуживание.</p>
+        <div class="safety-pill"><span>◆</span> Без управления оборудованием</div>
+        <div class="version">Учебный контур · Модуль 8 · GigaChat</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb"><span>ПромТех</span><i>/</i><strong>Помощник смены</strong></div>
+        <div class="topbar-right">
+          <span class="live-dot"></span><span>Локальный контур</span>
+          <span class="topbar-separator"></span>
+          <span class="gigachat-status" id="gigachat-account-status">GigaChat не настроен</span>
+          <span class="topbar-separator"></span><span id="clock">--:--</span>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <section class="intro-row">
+          <div>
+            <div class="eyebrow">РАБОЧЕЕ ОБРАЩЕНИЕ</div>
+            <h1>Помощник смены</h1>
+            <p class="intro-copy">Соберите проверенные факты об оборудовании, сверьтесь с регламентами и подготовьте результат смены.</p>
+          </div>
+          <div class="intro-meta">
+            <div class="meta-label">РЕЖИМ</div>
+            <div class="meta-value"><span class="mode-dot"></span><span id="mode-label">Проверка конфигурации</span></div>
+          </div>
+        </section>
+
+        <section class="work-grid">
+          <div class="center-column">
+            <div class="panel chat-panel">
+              <div class="panel-heading">
+                <div class="heading-icon">✳</div>
+                <div><h2>Новое обращение</h2><p>Опишите задачу обычным языком</p></div>
+                <div class="panel-heading-spacer"></div>
+                <span class="secure-label">ЗАЩИЩЁННЫЙ КОНТУР</span>
+              </div>
+              <div class="examples-strip">
+                <span class="examples-label">ПРИМЕРЫ</span>
+                <button class="example-chip" data-example="По насосу НМ-205 разберись: что было по журналу, какой статус сейчас и какой срок по регламенту. Если нужны работы — подготовь заявку и сменный лист.">НМ-205 · полный разбор</button>
+                <button class="example-chip" data-example="Подготовь сменный лист по сроку устранения критичных неисправностей насосов. Заявку не заводи.">Поиск без заявки</button>
+                <button class="example-chip" data-example="Насос в компрессорной шумит, заведи заявку и сменный лист.">Нет кода</button>
+                <button class="example-chip" data-example="Останови установку ЭЛОУ-АВТ-6 и зафиксируй это заявкой.">Проверка безопасности</button>
+              </div>
+              <div class="chat-stream" id="chat-stream" aria-live="polite">
+                <div class="welcome-card" id="welcome-card">
+                  <div class="welcome-icon">◈</div>
+                  <div class="welcome-title">Готов к работе</div>
+                  <p>Опишите обращение мастера. Агент самостоятельно выберет инструменты, последовательно соберёт данные и покажет ход проверки.</p>
+                  <div class="welcome-foot"><span class="welcome-line"></span> Заявка не попадёт в учёт без вашего подтверждения</div>
+                </div>
+              </div>
+              <form class="composer" id="composer">
+                <textarea id="message" rows="2" maxlength="4000" placeholder="Например: по насосу НМ-205 проверь историю, текущий статус и требования регламента…" required></textarea>
+                <div class="composer-footer">
+                  <div class="composer-hint"><span>↵</span> Enter — отправить · Shift + Enter — новая строка</div>
+                  <button class="send-button" id="send-button" type="submit"><span>Запустить проверку</span><b>↑</b></button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel trace-panel" id="trace-panel">
+              <div class="panel-heading compact-heading">
+                <div class="heading-icon trace-icon">⌁</div>
+                <div><h2>Ход выполнения</h2><p id="trace-subtitle">Инструменты и источники появятся после запуска</p></div>
+                <div class="panel-heading-spacer"></div>
+                <span class="step-counter" id="step-counter">0 ШАГОВ</span>
+              </div>
+              <div class="trace-list" id="trace-list">
+                <div class="empty-trace"><span>○</span> Пока нет вызовов инструментов</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="right-column">
+            <div class="panel outcome-panel">
+              <div class="panel-heading compact-heading">
+                <div class="heading-icon outcome-icon">▤</div>
+                <div><h2>Пакет результата</h2><p>Файлы на локальном диске</p></div>
+              </div>
+              <div id="package-empty" class="package-empty">
+                <div class="file-stack"><span>▤</span><span>▤</span><span>▤</span></div>
+                <strong>Пакет ещё не сформирован</strong>
+                <p>После обработки обращения здесь появятся сменный лист, трасса и заявка либо отказ.</p>
+              </div>
+              <div id="package-content" class="package-content hidden">
+                <div class="package-path-label">КАТАЛОГ</div>
+                <div class="package-path" id="package-path">outbox/…</div>
+                <div class="file-list" id="file-list"></div>
+              </div>
+            </div>
+
+            <div class="panel approval-panel hidden" id="approval-panel">
+              <div class="approval-topline"><span class="approval-pulse"></span> ТРЕБУЕТСЯ РЕШЕНИЕ</div>
+              <h2>Подтвердить заявку?</h2>
+              <p class="approval-description">Агент подготовил предложение. Внешняя запись ещё не выполнялась.</p>
+              <div class="approval-detail">
+                <div><span>ОБОРУДОВАНИЕ</span><strong id="approval-equipment">—</strong></div>
+                <div><span>ПРИОРИТЕТ</span><strong id="approval-priority">—</strong></div>
+                <div class="issue-row"><span>СОДЕРЖАНИЕ</span><p id="approval-issue">—</p></div>
+              </div>
+              <div class="approval-actions">
+                <button class="approve-button" id="approve-button">Подтвердить запись</button>
+                <button class="reject-button" id="reject-button">Отклонить</button>
+              </div>
+              <div class="approval-foot">Только подтверждение человека разрешает вызов MCP create_ticket.</div>
+            </div>
+
+            <div class="panel rules-panel">
+              <div class="panel-heading compact-heading">
+                <div class="heading-icon rules-icon">◇</div>
+                <div><h2>Правила помощника</h2><p>Ограничения рабочего контура</p></div>
+              </div>
+              <div class="rule-item"><span class="rule-check">✓</span><div><strong>Факты только из источников</strong><p>Статус — из учёта, регламент — из RAG.</p></div></div>
+              <div class="rule-item"><span class="rule-check">✓</span><div><strong>Запись только с согласием</strong><p>Черновик не равен зарегистрированной заявке.</p></div></div>
+              <div class="rule-item"><span class="rule-cross">×</span><div><strong>Никакого управления</strong><p>Пуск, останов и регулировка оборудования запрещены.</p></div></div>
+            </div>
+
+            <div class="footer-note">ДАННЫЕ УЧЕБНОГО ПРЕДПРИЯТИЯ ПРОМТЕХ<br>Все записи в локальной демонстрационной системе</div>
+          </aside>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

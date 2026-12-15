@@ -1,0 +1,47 @@
+# Environment files: publish ONLY .env.example
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime state, logs and PID files
+.run/
+logs/
+*.log
+*.log.*
+
+# Local certificates and private credentials
+certs/*
+!certs/.gitkeep
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+
+# User-generated output and local ticket store
+outbox/*
+!outbox/.gitkeep
+!outbox/demo/
+!outbox/demo/**
+!outbox/demo_refusal/
+!outbox/demo_refusal/**
+data/tickets.jsonl
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
